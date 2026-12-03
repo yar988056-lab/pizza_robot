@@ -28,8 +28,8 @@ for k in alco_menu.keys():
     stock[k] = 15.0
 
 items_in_delivery = set()
-DELIVERY_TIME_SECONDS = 10 * 60
-TOTAL_OVENS = 5
+delivery_time_seconds = 10 * 60
+total_ovens = 5
 busy_ovens = 0
 
 def load_orders() -> list:
@@ -65,7 +65,7 @@ async def delivery_truck(item_id: str) -> None:
         amount = 15.0
         unit = 'л.'
     print(f"\n(ДОСТАВКА) Внимание! {name} закончился. Грузовик выехал, ожидайте 10 минут...")
-    await asyncio.sleep(DELIVERY_TIME_SECONDS)
+    await asyncio.sleep(delivery_time_seconds)
     stock[item_id] += amount
     items_in_delivery.remove(item_id)
     print(f"\n(ДОСТАВКА) Грузовик приехал. На складе снова {stock[item_id]} {unit}.")
@@ -107,7 +107,7 @@ def save_order_to_file(order: dict) -> None:
     orders = load_orders()
     orders.append(order)
     save_orders(orders)
-async def start_kitchen(waiters_count: int = 6, ovens_count: int = TOTAL_OVENS) -> tuple[list, dict]:
+async def start_kitchen(waiters_count: int = 6, ovens_count: int = total_ovens) -> tuple[list, dict]:
     stats = {}
     ovens = [
         asyncio.create_task(oven(f'Печка-{i}', oven_queue))
@@ -118,7 +118,7 @@ async def start_kitchen(waiters_count: int = 6, ovens_count: int = TOTAL_OVENS) 
         for i in range(1, waiters_count + 1)
     ]
     return waiters + ovens, stats
-async def stop_kitchen(all_tasks: list, waiters_count: int = 6, ovens_count: int = TOTAL_OVENS) -> None:
+async def stop_kitchen(all_tasks: list, waiters_count: int = 6, ovens_count: int = total_ovens) -> None:
     await order_queue.join()
     await oven_queue.join()
     for _ in range(waiters_count):
@@ -144,7 +144,7 @@ async def choose_products_async(menu: dict) -> list:
         return order
 async def make_order() -> None:
     global order_counter
-    if busy_ovens + oven_queue.qsize() >= TOTAL_OVENS:
+    if busy_ovens + oven_queue.qsize() >= total_ovens:
         print("\nИзвините, но все печки сейчас заняты. Заказ отменен. Попробуйте позже.")
         return
     user_age = await safe_int_async('Сколько вам лет? ')
@@ -280,7 +280,7 @@ async def admin_panel() -> None:
             print('Неверный выбор.')
 async def main() -> None:
     print('Приветствуем вас в нашей пиццерие!')
-    all_tasks, stats = await start_kitchen(waiters_count=6, ovens_count=TOTAL_OVENS)
+    all_tasks, stats = await start_kitchen(waiters_count=6, ovens_count=total_ovens)
     while True:
         print('')
         print('1 - Войти в панель администратора')
@@ -293,7 +293,7 @@ async def main() -> None:
             await make_order()
         elif choice == '3':
             print('Ожидаем завершения всех заказов.')
-            await stop_kitchen(all_tasks, waiters_count=6, ovens_count=TOTAL_OVENS)
+            await stop_kitchen(all_tasks, waiters_count=6, ovens_count=total_ovens)
             for name, count in sorted(stats.items()):
                 print(f'{name}: {count} заказ(ов)')
             print('До свидания!')
