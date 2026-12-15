@@ -103,9 +103,9 @@ async def oven(oven_name: str, queue: asyncio.Queue) -> None:
             busy_ovens -= 1
             queue.task_done()
 
-# асинхронная функция моделирует работу официанта.
+# асинхронная функция моделирует работу официанта
 # получает заказ из очереди, передаёт его на кухню, ожидает окончания приготовления и выдаёт заказ клиенту
-# в конце увеличивает счётчик выполненных заказов официанта.
+# в конце увеличивает счётчик выполненных заказов официанта
 async def waiter(waiter_name: str, order_q: asyncio.Queue, oven_q: asyncio.Queue, stats: dict) -> None:
     while True:
         order = await order_q.get()
@@ -120,7 +120,7 @@ async def waiter(waiter_name: str, order_q: asyncio.Queue, oven_q: asyncio.Queue
         stats[waiter_name] = stats.get(waiter_name, 0) + 1
         order_q.task_done()
 
-# функция добавляет новый заказ в историю.
+# функция добавляет новый заказ в историю
 # сначала загружает существующие заказы, затем добавляет новый и сохраняет обновлённый список в json
 def save_order_to_file(order: dict) -> None:
     orders = load_orders()
@@ -153,7 +153,7 @@ async def stop_kitchen(all_tasks: list, waiters_count: int = 6, ovens_count: int
         await oven_queue.put(None)
     await asyncio.gather(*all_tasks)
 
-# функция запрашивает у пользователя целое число.
+# функция запрашивает у пользователя целое число
 # если вместо числа введён текст или другое значение, выводит предупреждение и повторяет запрос
 async def safe_int_async(prompt: str) -> int:
     while True:
@@ -273,7 +273,7 @@ async def make_order() -> None:
     }
     order_queue.put_nowait(order_data)
 
-# проверяет пароль и предоставляет доступ к управлению информацией.
+# проверяет пароль и предоставляет доступ к управлению информацией
 # позволяет просматривать историю заказов, выбирать количество отображаемых записей и проверять остатки продуктов на складе
 async def admin_panel() -> None:
     password = await async_input('Введите пароль администратора: ')
